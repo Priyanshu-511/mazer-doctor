@@ -2,6 +2,8 @@
 
 A real-time **Appointment Registration and Waiting Area Notification System** built with Node.js, standard Web APIs, and **KeshavSoft** libraries (`@keshavsoft/kschema`, `json-to-dom-form`, and `json-to-dom-table`).
 
+- **GitHub Repository**: [https://github.com/Priyanshu-511/mazer-doctor](https://github.com/Priyanshu-511/mazer-doctor)
+
 ---
 
 ## Table of Contents
@@ -19,23 +21,27 @@ A real-time **Appointment Registration and Waiting Area Notification System** bu
 
 ## 1. Features
 
-### A. Registration / Doctor Interface (`/registration/`)
-- **Patient Registration**: Register a patient using their name (minimum 2 characters) and 10-digit mobile number via KeshavSoft's declarative `json-to-dom-form`.
+### A. Registration / Doctor Interfaces (`/registration/` & `/doctor/`)
+- **Patient Registration**: Register a patient using their name (minimum 2 characters, supports arbitrarily long names with clean word-wrapping) and 10-digit mobile number via KeshavSoft's declarative `json-to-dom-form` (`v13`).
 - **Automatic Appointment Numbering**: Generates sequential appointment numbers (`1`, `2`, `3`, …) via `@keshavsoft/kschema`'s `insertGenPk`.
-- **JSON File Persistence**: Saves and updates all appointment records in `data/appointments.json` validated against `schema/appointments.json`.
-- **Registered Appointments Table**: Displays all registered appointments live using KeshavSoft's `json-to-dom-table`.
-- **Doctor Queue & Status Management**: Call waiting appointments with a single button click and update status across `Waiting`, `Called`, and `Completed` (calling a new appointment automatically completes any previously `Called` appointment).
+- **JSON File Persistence**: Saves and validates all appointment records in `data/appointments.json` backed by `schema/appointments.json`.
+- **Unified Appointments & Doctor Queue Table (`/registration/`)**: Combines all registered appointments and doctor queue actions into a single wide panel powered by KeshavSoft's `json-to-dom-table` (`v21`), featuring:
+  - Live queue count badges (`Waiting`, `Called`, `Completed`).
+  - Highlighted active `Called` row and color-coded status badges.
+  - Inline **`Call`**, **`Complete`**, and **`Call again`** buttons plus a direct **`Waiting` / `Called` / `Completed`** status selector on every row.
+  - Automatic completion of any previously `Called` appointment when calling the next waiting patient.
+- **Dedicated Doctor & Emergency Console (`/doctor/`)**: Focused view to call the next waiting patient in order, re-trigger spoken announcements, or search (`#number`, name, or mobile) to pick any waiting patient out of turn for an **Emergency Call** (which safely returns any interrupted `Called` patient back to `Waiting`).
 
-### B. Display Interface (`/display/`)
-- **Currently Called Appointment**: Displays the currently called appointment number, patient name, and latest appointment status (`Waiting`, `Called`, or `Completed`).
-- **Live Updates**: Updates immediately in real time whenever the doctor calls or completes an appointment.
-- **Chime Notification Sound**: Plays a notification chime sound (using the browser Web Audio API) whenever a new appointment is called, enabled directly from the `/display/` screen.
+### B. Waiting Area Display Interface (`/display/`)
+- **Currently Called Appointment**: Displays the active appointment number, patient name (with responsive wrapping for long names), and status pill (`Waiting`, `Called`, `Called · Emergency`, or `Completed`), plus a prominent `🚨 EMERGENCY PRIORITY CALL` banner for urgent calls.
+- **Instant Real-Time Updates**: Updates immediately over WebSockets whenever an appointment is called or completed.
+- **Spoken Audio Announcements**: Speaks the called appointment number aloud using the browser's Web Speech Synthesis API.
 
 ### C. Bonus Features Implemented
-- **WebSocket Real-Time Updates**: Instant push updates via Socket.IO (`appointments:changed` and `displays:changed`).
-- **Audio Notification Chime**: Synthesizes a clean notification chime in the browser via the standard Web Audio API (no external audio files required), unlocked via an **Enable sound** button on `/display/`.
-- **Multiple Display Screens**: Multiple waiting area monitors can connect simultaneously (e.g., `/display/?screen=Lobby`, `/display/?screen=Room-1`). Active screens are tracked live and shown on the Registration / Doctor badge (`Displays online`).
-- **Browser Refresh Recovery**: On initial load, browser refresh, or server reconnect, `/display/` queries `GET /api/appointments/current` to restore the active appointment immediately.
+- **WebSocket Real-Time Updates**: Instant push broadcasts across all open tabs and display monitors via Socket.IO (`appointments:changed` and `displays:changed`).
+- **Voice Audio Announcements**: `public/display/voice.js` uses `SpeechSynthesisUtterance` (preferring `en-IN` / English voices) to announce `"Appointment number N."` (or `"Emergency call. Appointment number N."`) twice on call, with **`🔔 Enable voice call`** and **`🔊 Repeat number`** controls on `/display/`.
+- **Multiple Display Screens**: Multiple waiting room screens can connect simultaneously (e.g., `/display/?screen=Lobby`, `/display/?screen=Room-1`). Active screens are tracked live in `src/display/displayRegistry.js` and displayed in the `Displays online` badge on `/registration/` and `/doctor/`.
+- **Browser Refresh & Reconnect Recovery**: On initial load, browser refresh, or server restart, `/display/` queries `GET /api/appointments/current` on every socket `connect` event to restore the active appointment immediately.
 
 ---
 
@@ -43,28 +49,28 @@ A real-time **Appointment Registration and Waiting Area Notification System** bu
 
 | Package / Library | Source / Repository | Role in Application | Integrated In |
 | :--- | :--- | :--- | :--- |
-| **`@keshavsoft/kschema`** (`^1.18.1`) | [github.com/keshavsoft/kschema](https://github.com/keshavsoft/kschema) (NPM) | Schema-driven JSON file persistence & CRUD engine. Generates sequential primary keys (`insertGenPk`), reads records (`findAll`, `findByPk`), and performs schema-validated status updates (`updateWithChecks`) using `schema/appointments.json` and `data/appointments.json`. | `src/storage/appointmentsTable.js`<br>`src/registration/registerAppointment.js`<br>`src/calling/changeStatus.js`<br>`schema/appointments.json` |
-| **`json-to-dom-form`** (`v13`) | [github.com/keshavsoft/json-to-dom-form](https://github.com/keshavsoft/json-to-dom-form) (GitHub Pages CDN) | Renders the patient registration form (`window.ks.jsonToDom.form.class.Form`) from JSON column/option definitions and handles submit/reset actions. | `public/registration/index.html`<br>`public/registration/patientForm.js`<br>`public/registration/formColumns.json`<br>`public/registration/formOptions.json` |
-| **`json-to-dom-table`** (`v21`) | [github.com/keshavsoft/json-to-dom-table](https://github.com/keshavsoft/json-to-dom-table) (GitHub Pages CDN) | Renders the registered appointments table (`window.ks.jsonToDom.table.class.Table`) from `columns.json` and dynamically repaints rows (`repaintBody`) on updates. | `public/registration/index.html`<br>`public/registration/appointmentsTable.js`<br>`public/registration/columns.json` |
+| **`@keshavsoft/kschema`** (`^1.18.1`) | [github.com/keshavsoft/kschema](https://github.com/keshavsoft/kschema) (NPM) | Schema-driven JSON file persistence & CRUD engine. Generates sequential primary keys (`insertGenPk`), reads rows (`findAll`, `findByPk`), and performs schema-validated updates (`updateWithChecks`) against `schema/appointments.json` and `data/appointments.json`. | `src/storage/appointmentsTable.js`<br>`src/registration/registerAppointment.js`<br>`src/calling/changeStatus.js`<br>`schema/appointments.json` |
+| **`json-to-dom-form`** (`v13`) | [github.com/keshavsoft/json-to-dom-form](https://github.com/keshavsoft/json-to-dom-form) (GitHub Pages CDN) | Renders the patient registration form (`window.ks.jsonToDom.form.class.Form`) from JSON column/option definitions and dispatches submit/reset actions (paired with `readFormValues()` in `patientForm.js` to read named controls directly from `<form>`). | `public/registration/index.html`<br>`public/registration/patientForm.js`<br>`public/registration/formColumns.json`<br>`public/registration/formOptions.json` |
+| **`json-to-dom-table`** (`v21`) | [github.com/keshavsoft/json-to-dom-table](https://github.com/keshavsoft/json-to-dom-table) (GitHub Pages CDN) | Renders and repaints (`repaintBody`) the unified Appointments & Doctor Queue table (`window.ks.jsonToDom.table.class.Table`), augmented with status badges and inline row action controls. | `public/registration/index.html`<br>`public/registration/appointmentsTable.js`<br>`public/registration/columns.json` |
 
 ---
 
 ## 3. Additional Dependencies & Rationale
 
-Standard Node.js built-ins (`node:http`, `node:fs/promises`, `node:path`, `node:url`, `node:test`) and standard browser APIs (`fetch`, `AudioContext` / Web Audio API, `localStorage`, `URLSearchParams`) are used throughout—no web framework (such as Express) was introduced. Additional dependencies are limited to:
+Standard Node.js built-ins (`node:http`, `node:fs/promises`, `node:path`, `node:url`, `node:test`, `node:assert`) and standard browser APIs (`fetch`, `SpeechSynthesis` Web Speech API, `localStorage`, `URLSearchParams`) are used throughout—no backend web framework (such as Express) was added. Additional dependencies are limited to:
 
 | Dependency | Type | Why It Was Required |
 | :--- | :--- | :--- |
-| **`socket.io`** (`^4.8.4`) | Runtime (`dependencies`) | Provides real-time WebSocket push communication between the Node.js HTTP server and connected Display and Registration/Doctor screens, automatic reconnection events for refresh recovery, and live tracking of multiple named display screens. |
-| **`socket.io-client`** (`^4.8.4`) | Test-only (`devDependencies`) | Used exclusively in automated integration tests (`tests/realtime.test.js`) to simulate connected display screens and verify real-time push notifications without a browser. |
-| **Bootstrap 5 CSS** (`5.3.9` via CDN) | Frontend stylesheet | Required by KeshavSoft's `json-to-dom-form` and `json-to-dom-table` components (which render Bootstrap form, button, and table classes) and used for responsive panel layout on `/registration/`. |
+| **`socket.io`** (`^4.8.4`) | Runtime (`dependencies`) | Provides real-time WebSocket push notifications from the Node.js HTTP server to all open Display, Registration, and Doctor views, automatic reconnection hooks for refresh recovery, and live tracking of multiple named display screens. |
+| **`socket.io-client`** (`^4.8.4`) | Test-only (`devDependencies`) | Used solely in automated integration tests (`tests/realtime.test.js`) to simulate concurrent connected display clients and verify real-time broadcasts without a browser. |
+| **Bootstrap 5 CSS** (`5.3.9` via CDN) | Frontend stylesheet | Required by KeshavSoft's `json-to-dom-form` and `json-to-dom-table` components (which emit Bootstrap card, form, button, and table classes) and used for responsive two-panel layouts on `/registration/` and `/doctor/`. |
 
 ---
 
 ## 4. Installation & Execution Instructions
 
 ### Prerequisites
-- **Node.js** `v18.18+` or `v20+` LTS (supports ES modules and the built-in `node --test` runner)
+- **Node.js** `v18.18+` or `v20+` LTS (supports ES modules, JSON import attributes, and the built-in `node --test` runner)
 - **npm** (bundled with Node.js)
 
 ### 1. Install Dependencies
@@ -77,7 +83,7 @@ npm install
 ```bash
 npm start
 ```
-The server starts at **`http://localhost:3000`** by default. To customize the port:
+The server listens at **`http://localhost:3000`** by default. To run on a custom port:
 ```bash
 PORT=4000 npm start
 ```
@@ -86,34 +92,36 @@ PORT=4000 npm start
 ```bash
 npm test
 ```
-Executes the automated test suite (`tests/*.test.js`) using Node's native test runner, verifying registration validation, sequential appointment numbering, calling & status transitions, HTTP API endpoints, multi-display notifications, and refresh recovery.
+Runs all 7 automated unit and integration tests (`tests/*.test.js`) using Node's built-in test runner, covering registration validation, long patient names, `readFormValues()` extraction, sequential numbering, normal & emergency calling transitions, HTTP API endpoints, multi-display tracking, and refresh recovery.
 
 ---
 
 ## 5. Application Interfaces & Routes
 
-Once the server is running, open the interfaces in your browser:
+Once the server is running, open the following URLs in your browser:
 
 | Interface | URL | Purpose |
 | :--- | :--- | :--- |
-| **Home Launcher** | `http://localhost:3000/` | Landing page with links to the Registration/Doctor and Display interfaces. |
-| **Registration / Doctor Interface** | `http://localhost:3000/registration/` | Register patients, view all registered appointments, and call or complete appointments from the doctor queue. |
-| **Waiting Area Display Interface** | `http://localhost:3000/display/` | Waiting room display showing the currently called appointment number, patient name, status, and chime alert. |
+| **Home Launcher** | `http://localhost:3000/` | Landing menu linking all application interfaces. |
+| **Registration & Unified Queue** | `http://localhost:3000/registration/` | Two-panel workspace: `1 · Register patient` (left) and `2 · Appointments & Doctor Queue` table with inline Call/Complete/Status controls (right). |
+| **Doctor & Emergency Console** | `http://localhost:3000/doctor/` | Dedicated doctor console to call the next waiting patient, repeat spoken calls, or search and trigger an out-of-turn emergency call. |
+| **Waiting Area Display** | `http://localhost:3000/display/` | Full-screen waiting room display with real-time updates, emergency alert banner, and spoken appointment number announcements. |
 | **Named Multi-Screen Display** | `http://localhost:3000/display/?screen=Lobby` | Opens a named display screen (e.g., `Lobby`, `Room-1`) tracked live in the `Displays online` indicator. |
 
-> **Chime Sound Note:** Browsers block audio playback until a user interacts with the page. Click the **Enable sound** button once on `/display/` to activate the notification chime whenever a new appointment is called.
+> **Audio Autoplay Note:** Browsers require a user interaction before allowing speech synthesis audio. Click **`🔔 Enable voice call`** once in the bottom-right corner of `/display/` to activate spoken appointment announcements.
 
 ---
 
 ## 6. Application Architecture
 
-The project separates storage, business rules, HTTP routing, real-time notifications, and UI modules into small single-purpose files:
+The codebase separates storage, business rules, HTTP routing, real-time notifications, and browser UI modules into small, single-purpose files:
 
 ```mermaid
 flowchart LR
     subgraph Frontend["Browser Interfaces (public/)"]
-        REG["/registration/\nRegistration & Doctor Queue\n(json-to-dom-form & table)"]
-        DISP["/display/\nWaiting Area Display\n(Live Status + Chime Sound)"]
+        REG["/registration/\nRegister Form + Unified Queue Table\n(json-to-dom-form & table)"]
+        DOC["/doctor/\nDoctor & Emergency Console"]
+        DISP["/display/\nWaiting Area Display\n(Live Status + Web Speech API)"]
     end
 
     subgraph Backend["Node.js Server (src/)"]
@@ -130,56 +138,73 @@ flowchart LR
     end
 
     REG -- "POST / PUT / GET" --> SRV
+    DOC -- "PUT / GET" --> SRV
     DISP -- "GET /api/appointments/current" --> SRV
     SRV --> API --> LOGIC --> STORE
     STORE --> SCHEMA
     STORE <--> DATA
     API --> NOTIFY
-    NOTIFY == "Socket.IO: appointments:changed\n& displays:changed" ==> REG & DISP
+    NOTIFY == "Socket.IO: appointments:changed\n& displays:changed" ==> REG & DOC & DISP
 ```
 
 ### Directory Structure
 ```text
 appointment-system/
-├── app.js                          # Entry point: initializes kschema table & starts HTTP server
-├── package.json                    # Scripts & dependencies
+├── app.js                                  # Entry point: initializes kschema table & starts HTTP server
+├── package.json                            # Scripts & dependencies
 ├── schema/
-│   └── appointments.json           # kschema schema (pk, patientName, mobile, status)
+│   └── appointments.json                   # kschema schema (pk, patientName, mobile, status, isEmergency)
 ├── data/
-│   └── appointments.json           # Persistent JSON file managed by kschema
+│   └── appointments.json                   # Persistent JSON storage managed by kschema
 ├── src/
-│   ├── server.js                   # Static file server + API router + Socket.IO setup
+│   ├── server.js                           # Static file server + API router + Socket.IO setup
 │   ├── api/
-│   │   └── routes.js               # REST endpoints under /api/appointments
+│   │   └── routes.js                       # REST endpoints under /api/appointments
 │   ├── storage/
-│   │   └── appointmentsTable.js    # Configures @keshavsoft/kschema & returns table handle
+│   │   └── appointmentsTable.js            # Configures @keshavsoft/kschema & returns table handle
 │   ├── registration/
-│   │   └── registerAppointment.js  # Validates input, lists rows, inserts via insertGenPk
+│   │   └── registerAppointment.js          # Validates input, lists rows, inserts via insertGenPk
 │   ├── calling/
-│   │   └── changeStatus.js         # Updates status (Waiting -> Called -> Completed) via updateWithChecks
+│   │   └── changeStatus.js                 # Normal & emergency status transitions via updateWithChecks
 │   ├── display/
-│   │   ├── currentAppointment.js   # Resolves active Called (or most recently updated) appointment
-│   │   ├── displayRegistry.js      # Tracks connected named display screens over Socket.IO
-│   │   └── notifyDisplays.js       # Broadcasts appointments:changed payloads to all clients
+│   │   ├── currentAppointment.js           # Resolves active Called (or most recently updated) appointment
+│   │   ├── displayRegistry.js              # Tracks connected named display screens over Socket.IO
+│   │   └── notifyDisplays.js               # Broadcasts appointments:changed payloads to all clients
 │   └── shared/
-│       └── ValidationError.js      # Typed 400 Bad Request validation errors
+│       └── ValidationError.js              # Typed 400 Bad Request validation errors
 ├── public/
-│   ├── index.html                  # Launcher page linking Registration/Doctor & Display views
-│   ├── registration/               # Registration form, doctor queue, and appointments table
-│   └── display/                    # Waiting Area Display UI, Socket.IO listener, and chime audio
-├── tests/                          # Automated unit, HTTP API, and Socket.IO real-time tests
+│   ├── index.html                          # Launcher page linking all views
+│   ├── registration/
+│   │   ├── index.html                      # Two-panel Registration & Unified Queue layout
+│   │   ├── index.js                        # State sync over REST + Socket.IO
+│   │   ├── api.js                          # Fetch wrapper for /api/appointments
+│   │   ├── patientForm.js                  # json-to-dom-form v13 integration + readFormValues()
+│   │   ├── appointmentsTable.js            # json-to-dom-table v21 + inline queue actions & summary
+│   │   ├── columns.json                    # Table column definitions
+│   │   ├── formColumns.json                # Form input definitions
+│   │   └── formOptions.json                # Form header & button definitions
+│   ├── doctor/
+│   │   ├── index.html                      # Dedicated Doctor & Emergency Call Console
+│   │   └── doctor.js                       # Search, Call Next, Speak Again & Emergency Call logic
+│   └── display/
+│       ├── index.html                      # Waiting Area Display markup
+│       ├── display.css                     # High-contrast display styling & flash animations
+│       ├── display.js                      # Socket.IO listener, refresh recovery & UI rendering
+│       └── voice.js                        # Browser Speech Synthesis announcements
+├── tests/                                  # Automated unit, HTTP API, and Socket.IO real-time tests
 └── docs/
-    ├── EXPLANATION.md              # Request walkthrough & debugging guide
-    └── screenshots/                # Screenshots of both interfaces
+    ├── EXPLANATION.md                      # Walkthrough, criteria mapping & debugging guide
+    └── screenshots/                        # Screenshots of interfaces
 ```
 
 ### Request & Notification Flow
-1. **Registration**: Staff submits patient name and 10-digit mobile in `json-to-dom-form` → `POST /api/appointments` → `registerAppointment()` validates input and calls `kschema`'s `insertGenPk()`, saving the record in `data/appointments.json` with the next sequential `pk` and status `Waiting`.
-2. **Calling an Appointment**: Doctor clicks **Call** on `/registration/` → `PUT /api/appointments/:pk` with `{ "status": "Called" }` → `changeStatus()` automatically marks any previously `Called` appointment as `Completed` and updates `#pk` to `Called` via `updateWithChecks()`.
-3. **Real-Time Display & Chime**: `notifyDisplays` emits `appointments:changed` with `{ appointment, current }` → every connected `/display/` screen updates the appointment number, patient name, and status badge, flashes visually, and plays the notification chime if sound is enabled.
-4. **Completion & Refresh Recovery**: Clicking **Complete** sets status to `Completed` and updates the display. Refreshing `/display/` calls `GET /api/appointments/current` on socket connection to restore the latest active state.
+1. **Registration**: Staff enters patient name and 10-digit mobile in `json-to-dom-form` on `/registration/` → `patientForm.js` reads the named controls via `readFormValues()` and sends `POST /api/appointments` → `registerAppointment()` validates input and calls `kschema`'s `insertGenPk()`, persisting the row in `data/appointments.json` with sequential `pk` and status `Waiting`.
+2. **Normal Call**: Doctor clicks **Call** in the unified table on `/registration/` (or **Call Next Waiting** on `/doctor/`) → `PUT /api/appointments/:pk` with `{ "status": "Called" }` → `changeStatus()` automatically completes any previously `Called` row and updates `#pk` to `Called` via `updateWithChecks()`.
+3. **Emergency Call**: Doctor clicks **🚨 Emergency Call** on `/doctor/` → `PUT /api/appointments/:pk` with `{ "status": "Called", "emergency": true }` → returns any currently `Called` patient back to `Waiting` so their turn is preserved, and calls `#pk` immediately with `isEmergency: true`.
+4. **Broadcast & Voice Announcement**: `notifyDisplays` emits `appointments:changed` with `{ appointment, current }` → every connected `/display/` updates the number, patient name, status badge (and emergency banner if urgent), flashes visually, and speaks the appointment number twice via `voice.js`.
+5. **Refresh Recovery**: Opening or refreshing `/display/` triggers `GET /api/appointments/current` on socket connection to restore the active appointment immediately.
 
-*(See [docs/EXPLANATION.md](./docs/EXPLANATION.md) for debugging tips and evaluation criteria mapping.)*
+*(See [docs/EXPLANATION.md](./docs/EXPLANATION.md) for detailed debugging tips and grading criteria mapping.)*
 
 ---
 
@@ -190,19 +215,22 @@ appointment-system/
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/appointments` | — | List all registered appointments. |
 | `POST` | `/api/appointments` | `{ "patientName": "Asha Rao", "mobile": "9876543210" }` | Register a new patient (`Waiting`, auto-generated `pk`). |
-| `PUT` | `/api/appointments/:pk` | `{ "status": "Called" }` | Update appointment status (`Waiting`, `Called`, or `Completed`). |
+| `PUT` | `/api/appointments/:pk` | `{ "status": "Called", "emergency": false }` | Update status (`Waiting`, `Called`, or `Completed`), optionally flagging an emergency call. |
 | `GET` | `/api/appointments/current` | — | Return the currently called (or latest updated) appointment for display recovery. |
 
 ### Socket.IO Events
-- **`appointments:changed`** *(Server → All Clients)*: Broadcasts `{ appointment, current }` whenever an appointment is registered or its status changes.
-- **`displays:changed`** *(Server → All Clients)*: Broadcasts the sorted list of connected display screen names (e.g., `["Lobby", "Room-1"]`).
+- **`appointments:changed`** *(Server → All Clients)*: Emits `{ appointment, current }` after every registration or status update.
+- **`displays:changed`** *(Server → All Clients)*: Emits the sorted list of connected display screen names (e.g., `["Lobby", "Room-1"]`).
 
 ---
 
 ## 8. Screenshots
 
-### A. Registration / Doctor Interface
-![Registration and Doctor Interface](./docs/screenshots/registration-doctor.png)
+### A. Registration Interface
+![Registration Interface](./docs/screenshots/registration.png)
 
-### B. Display Interface
+### C. Doctor Interface
+![Doctor Interface](./docs/screenshots/doctor.png)
+
+### B. Waiting Area Display Interface
 ![Waiting Area Display Interface](./docs/screenshots/display.png)

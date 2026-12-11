@@ -5,8 +5,9 @@ body.emergency { background: #3b0812; }
 body.emergency .label { color: #fca5a5; }
 .emergency-banner { display: inline-block; margin-bottom: 1rem; padding: .45rem 1.4rem; border-radius: 999px;
   background: #dc2626; color: #fff; font-weight: 800; letter-spacing: .12em; font-size: 1.25rem; }
+main { max-width: 92vw; padding: 0 1.5rem; }
 #number { font-size: 14rem; font-weight: 800; line-height: 1; }
-#name { font-size: 3rem; margin: 1rem 0 2rem; }
+#name { font-size: 3rem; margin: 1rem 0 2rem; overflow-wrap: anywhere; word-break: break-word; }
 .pill { display: inline-block; padding: .4rem 2rem; border-radius: 999px; font-size: 2rem; background: #334155; }
 .pill.Called { background: #f59e0b; color: #000; }
 .pill.Emergency { background: #ef4444; color: #fff; }

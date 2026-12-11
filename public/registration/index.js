@@ -1,23 +1,19 @@
 // Registration / Doctor page: keeps one list of appointments (appState) and repaints
-// the table and the queue whenever it changes.
+// the unified appointments & doctor queue table whenever it changes.
 import * as api from "./api.js";
 import { renderTable, repaintTable } from "./appointmentsTable.js";
 import { renderForm, showMessage } from "./patientForm.js";
-import { renderQueue } from "./doctorQueue.js";
 
 const appState = { data: [] };
-
-const repaint = () => {
-  repaintTable(appState.data);
-  renderQueue(appState.data, changeStatus);
-};
-
-const reload = async () => { appState.data = await api.listAppointments(); repaint(); };
 
 const changeStatus = async (pk, status, options = {}) => {
   try { await api.changeStatus(pk, status, options); await reload(); }
   catch (error) { showMessage(error.message, true); }
 };
+
+const repaint = () => repaintTable(appState.data, changeStatus);
+
+const reload = async () => { appState.data = await api.listAppointments(); repaint(); };
 
 const register = async (businessObject) => {
   const created = await api.registerAppointment(businessObject);
@@ -27,9 +23,8 @@ const register = async (businessObject) => {
 };
 
 appState.data = await api.listAppointments();
-renderTable(appState.data);
+renderTable(appState.data, changeStatus);
 renderForm(register);
-renderQueue(appState.data, changeStatus);
 
 // Stay in sync if another tab changes something.
 const socket = io();
