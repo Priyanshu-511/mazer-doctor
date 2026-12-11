@@ -1,0 +1,7 @@
+{
+  "head": { "title": "Register patient", "subtitle": "Enter name and mobile to get an appointment number." },
+  "foot": { "buttons": [
+    { "id": "btn-cancel", "name": "cancel", "label": "Reset", "type": "button", "class": "btn btn-outline-secondary" },
+    { "id": "btn-submit", "name": "submit", "label": "Register", "type": "button", "class": "btn btn-primary" }
+  ] }
+}

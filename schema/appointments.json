@@ -1,0 +1,9 @@
+{
+  "columns": [
+    { "field": "pk", "type": "number", "primary": true, "isConsider": true },
+    { "field": "patientName", "type": "text" },
+    { "field": "mobile", "type": "text" },
+    { "field": "status", "type": "text", "isConsider": true, "enum": ["Waiting", "Called", "Completed"] },
+    { "field": "isEmergency", "type": "boolean", "isConsider": true }
+  ]
+}

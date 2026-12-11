@@ -1,0 +1,4 @@
+[
+  { "key": "patientName", "field": "patientName", "columnName": "patientName", "label": "Patient name", "type": "text", "dataType": "string", "placeholder": "Enter patient name", "isVisible": true },
+  { "key": "mobile", "field": "mobile", "columnName": "mobile", "label": "Mobile", "type": "text", "dataType": "string", "placeholder": "10-digit mobile number", "isVisible": true }
+]

@@ -1,0 +1,6 @@
+[
+  { "key": "pk", "field": "pk", "columnName": "pk", "label": "Appt #", "type": "text", "dataType": "string", "isVisible": true },
+  { "key": "patientName", "field": "patientName", "columnName": "patientName", "label": "Patient name", "type": "text", "dataType": "string", "isVisible": true },
+  { "key": "mobile", "field": "mobile", "columnName": "mobile", "label": "Mobile", "type": "text", "dataType": "string", "isVisible": true },
+  { "key": "status", "field": "status", "columnName": "status", "label": "Status", "type": "text", "dataType": "string", "isVisible": true }
+]

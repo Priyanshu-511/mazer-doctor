@@ -1,0 +1,20 @@
+body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: #07131d; color: #fff; font-family: system-ui, sans-serif; text-align: center; transition: background .3s ease; }
+body.emergency { background: #3b0812; }
+.label { letter-spacing: .3em; text-transform: uppercase; color: #38bdf8; }
+body.emergency .label { color: #fca5a5; }
+.emergency-banner { display: inline-block; margin-bottom: 1rem; padding: .45rem 1.4rem; border-radius: 999px;
+  background: #dc2626; color: #fff; font-weight: 800; letter-spacing: .12em; font-size: 1.25rem; }
+#number { font-size: 14rem; font-weight: 800; line-height: 1; }
+#name { font-size: 3rem; margin: 1rem 0 2rem; }
+.pill { display: inline-block; padding: .4rem 2rem; border-radius: 999px; font-size: 2rem; background: #334155; }
+.pill.Called { background: #f59e0b; color: #000; }
+.pill.Emergency { background: #ef4444; color: #fff; }
+.pill.Completed { background: #10b981; }
+body.flash { animation: flash 1s ease 3; }
+@keyframes flash { 50% { background: #0e7490; } }
+body.emergency.flash { animation: emergencyFlash .8s ease 4; }
+@keyframes emergencyFlash { 50% { background: #7f1d1d; } }
+.sound-controls { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; }
+.sound-controls button { padding: .6rem 1rem; border-radius: 8px; border: 0; cursor: pointer; font-weight: 600; }
+#screenName { position: fixed; left: 16px; bottom: 16px; opacity: .6; }

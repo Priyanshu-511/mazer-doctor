@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Display — Queue &amp; Emergency Call</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #f4f6f9; }
+    .panel { background: #fff; border: 1px solid #dee2e6; border-radius: .65rem; padding: 1.25rem; height: 100%; }
+    .active-card { border-left: 5px solid #0d6efd; }
+    .active-card.emergency { border-left-color: #dc3545; background: #fff5f5; }
+  </style>
+</head>
+<body>
+  <main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h1 class="h4 mb-0">Doctor Console · Queue &amp; Emergency Selection</h1>
+        <small class="text-muted">Call the next patient in turn, or pick any patient immediately in an emergency.</small>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span id="displays" class="badge bg-secondary">Displays online: 0</span>
+        <a href="/registration/" class="btn btn-outline-secondary btn-sm">Registration</a>
+        <a href="/display/" target="_blank" class="btn btn-outline-primary btn-sm">Open Display ↗</a>
+      </div>
+    </div>
+
+    <div id="message" class="small mb-3"></div>
+
+    <div class="row g-4">
+      <section class="col-lg-5">
+        <div id="activePanel" class="panel active-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0">Currently Called</h2>
+            <button id="callNextBtn" type="button" class="btn btn-primary btn-sm">Call Next Waiting →</button>
+          </div>
+          <div id="activePatient" class="py-3 text-muted">No patient currently called.</div>
+        </div>
+      </section>
+
+      <section class="col-lg-7">
+        <div class="panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 mb-0">Choose Any Patient (Emergency / Out-of-Turn)</h2>
+            <input id="searchBox" type="search" class="form-control form-control-sm" style="max-width: 260px;"
+              placeholder="Search #number, name or mobile…">
+          </div>
+          <div id="waitingList"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="./doctor.js"></script>
+</body>
+</html>

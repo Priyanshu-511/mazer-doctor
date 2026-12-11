@@ -1,0 +1,17 @@
+{
+  "name": "appointment-system",
+  "version": "1.0.0",
+  "description": "Appointment registration and notification system (KeshavSoft kschema + json-to-dom)",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "node app.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "@keshavsoft/kschema": "^1.18.1",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  }
+}

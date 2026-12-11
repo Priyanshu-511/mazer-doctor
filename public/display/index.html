@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waiting Area Display</title>
+  <link rel="stylesheet" href="./display.css">
+</head>
+<body>
+  <main>
+    <div id="emergencyBanner" class="emergency-banner" hidden>🚨 EMERGENCY PRIORITY CALL</div>
+    <p class="label">Now calling appointment</p>
+    <div id="number">--</div>
+    <div id="name">Waiting for the doctor…</div>
+    <div id="status" class="pill">—</div>
+  </main>
+  <div id="screenName"></div>
+  <div class="sound-controls">
+    <button id="repeatSound" type="button" hidden>🔊 Repeat number</button>
+    <button id="enableSound" type="button">🔔 Enable voice call</button>
+  </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="./display.js"></script>
+</body>
+</html>
