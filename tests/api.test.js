@@ -29,5 +29,5 @@ test("HTTP API, emergency call, static pages and socket.io client", async () => 
   assert.equal((await send("/display/")).status, 200);
   assert.equal((await send("/socket.io/socket.io.js")).status, 200);
 
-  io.close(); await cleanup();
+  io.close(); httpServer.closeAllConnections?.(); await cleanup();
 });

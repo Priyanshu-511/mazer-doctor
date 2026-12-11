@@ -229,8 +229,8 @@ appointment-system/
 ### A. Registration Interface
 ![Registration Interface](./docs/screenshots/registration.png)
 
-### C. Doctor Interface
+### B. Doctor Interface
 ![Doctor Interface](./docs/screenshots/doctor.png)
 
-### B. Waiting Area Display Interface
+### C. Waiting Area Display Interface
 ![Waiting Area Display Interface](./docs/screenshots/display.png)
