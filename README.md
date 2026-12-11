@@ -75,7 +75,7 @@ Standard Node.js built-ins (`node:http`, `node:fs/promises`, `node:path`, `node:
 
 ### 1. Install Dependencies
 ```bash
-cd appointment-system
+cd mazer-doctor
 npm install
 ```
 
